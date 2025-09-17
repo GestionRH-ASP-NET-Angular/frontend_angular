@@ -1,0 +1,298 @@
+<!-- src/app/components/employe-dashboard/employe-dashboard.component.html -->
+<div class="min-h-screen bg-gray-100">
+  <!-- En-tête -->
+  <nav class="bg-white shadow-sm border-b border-gray-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-16">
+        <div class="flex items-center">
+          <h1 class="text-xl font-semibold text-gray-900">
+            Mon Espace Employé
+          </h1>
+        </div>
+        <div class="flex items-center space-x-4">
+          <span class="text-sm text-gray-500">
+            Bonjour, {{ currentUser?.nomComplet }}
+          </span>
+          <button
+            (click)="logout()"
+            class="bg-red-600 text-white px-3 py-1 rounded text-sm hover:bg-red-700">
+            Déconnexion
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+    <!-- Onglets -->
+    <div class="mb-6">
+      <nav class="flex space-x-8">
+        <button
+          (click)="setActiveTab('taches')"
+          [class]="activeTab === 'taches' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700'"
+          class="whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm">
+          Mes Tâches
+        </button>
+        <button
+          (click)="setActiveTab('tableau-bord')"
+          [class]="activeTab === 'tableau-bord' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700'"
+          class="whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm">
+          Tableau de Bord
+        </button>
+        <button
+          (click)="setActiveTab('profil')"
+          [class]="activeTab === 'profil' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700'"
+          class="whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm">
+          Mon Profil
+        </button>
+      </nav>
+    </div>
+
+    <!-- Mes Tâches -->
+    <div *ngIf="activeTab === 'taches'" class="space-y-6">
+      <div class="flex justify-between items-center">
+        <h2 class="text-lg font-medium text-gray-900">Mes Tâches</h2>
+        <select
+          [(ngModel)]="tacheFilter"
+          class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+          <option value="TOUS">Toutes mes tâches</option>
+          <option value="EN_COURS">En cours</option>
+          <option value="TERMINE">Terminées</option>
+        </select>
+      </div>
+
+      <!-- Liste des tâches -->
+      <div class="space-y-4">
+        <div *ngFor="let tache of filteredTaches"
+             [class]="getClasseUrgence(tache)"
+             class="border rounded-lg p-6 shadow-sm">
+          <div class="flex items-start justify-between">
+            <div class="flex-1">
+              <div class="flex items-center space-x-3">
+                <h3 class="text-lg font-medium text-gray-900">{{ tache.titre }}</h3>
+                <span
+                  [class]="tache.etat === 'TERMINE' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'"
+                  class="px-2 py-1 text-xs font-medium rounded-full">
+                  {{ tache.etat === 'TERMINE' ? 'Terminée' : 'En cours' }}
+                </span>
+              </div>
+
+              <p *ngIf="tache.description" class="mt-2 text-sm text-gray-600">
+                {{ tache.description }}
+              </p>
+
+              <div class="mt-4 flex items-center space-x-6 text-sm">
+                <div class="flex items-center">
+                  <svg class="w-4 h-4 text-gray-400 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                  </svg>
+                  <span class="text-gray-500">
+                    Date limite: {{ tache.dateLimite | date:'dd/MM/yyyy' }}
+                  </span>
+                </div>
+
+                <div [class]="getTextUrgence(tache)" class="font-medium">
+                  {{ getStatutTexte(tache) }}
+                </div>
+              </div>
+            </div>
+
+            <div class="ml-4">
+              <button
+                *ngIf="tache.etat === 'EN_COURS'"
+                (click)="marquerTacheTerminee(tache)"
+                class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 text-sm">
+                Marquer comme terminée
+              </button>
+
+              <div *ngIf="tache.etat === 'TERMINE'" class="text-green-600 font-medium">
+                ✓ Terminée
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="filteredTaches.length === 0" class="text-center py-8 text-gray-500">
+          Aucune tâche trouvée.
+        </div>
+      </div>
+    </div>
+
+    <!-- Tableau de Bord -->
+    <div *ngIf="activeTab === 'tableau-bord'" class="space-y-6">
+      <h2 class="text-lg font-medium text-gray-900">Mon Tableau de Bord</h2>
+
+      <!-- Statistiques -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="bg-white p-6 rounded-lg shadow">
+          <div class="flex items-center">
+            <div class="p-2 bg-blue-500 rounded-md">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v6a2 2 0 002 2h6a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+              </svg>
+            </div>
+            <div class="ml-4">
+              <p class="text-sm font-medium text-gray-600">Total Tâches</p>
+              <p class="text-2xl font-semibold text-gray-900">{{ tableauBord.totalTaches }}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow">
+          <div class="flex items-center">
+            <div class="p-2 bg-yellow-500 rounded-md">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </div>
+            <div class="ml-4">
+              <p class="text-sm font-medium text-gray-600">En Cours</p>
+              <p class="text-2xl font-semibold text-gray-900">{{ tableauBord.tachesEnCours }}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow">
+          <div class="flex items-center">
+            <div class="p-2 bg-green-500 rounded-md">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </div>
+            <div class="ml-4">
+              <p class="text-sm font-medium text-gray-600">Terminées</p>
+              <p class="text-2xl font-semibold text-gray-900">{{ tableauBord.tachesTerminees }}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow">
+          <div class="flex items-center">
+            <div class="p-2 bg-red-500 rounded-md">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+              </svg>
+            </div>
+            <div class="ml-4">
+              <p class="text-sm font-medium text-gray-600">En Retard</p>
+              <p class="text-2xl font-semibold text-gray-900">{{ tableauBord.tachesEnRetard }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prochaine échéance -->
+      <div *ngIf="tableauBord.prochaineDateLimite" class="bg-white p-6 rounded-lg shadow">
+        <h3 class="text-lg font-medium text-gray-900 mb-3">Prochaine Échéance</h3>
+        <div class="flex items-center">
+          <svg class="w-5 h-5 text-orange-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <span class="text-gray-700">
+            {{ tableauBord.prochaineDateLimite | date:'dd/MM/yyyy' }}
+            ({{ getJoursRestants(tableauBord.prochaineDateLimite!) }} jours restants)
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mon Profil -->
+    <div *ngIf="activeTab === 'profil'" class="space-y-6">
+      <div class="flex justify-between items-center">
+        <h2 class="text-lg font-medium text-gray-900">Mon Profil</h2>
+        <button
+          *ngIf="!editingProfil"
+          (click)="startEditingProfil()"
+          class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700">
+          Modifier
+        </button>
+      </div>
+
+      <div class="bg-white p-6 rounded-lg shadow" *ngIf="monProfil">
+        <div class="space-y-4">
+          <!-- Mode lecture -->
+          <div *ngIf="!editingProfil">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label class="block text-sm font-medium text-gray-700">Nom Complet</label>
+                <p class="mt-1 text-sm text-gray-900">{{ monProfil.nomComplet }}</p>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700">Login</label>
+                <p class="mt-1 text-sm text-gray-900">{{ monProfil.login }}</p>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700">Poste</label>
+                <p class="mt-1 text-sm text-gray-900">{{ monProfil.poste || 'Non spécifié' }}</p>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700">Date d'Embauche</label>
+                <p class="mt-1 text-sm text-gray-900">
+                  {{ monProfil.dateEmbauche | date:'dd/MM/yyyy' }}
+                </p>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700">Département</label>
+                <p class="mt-1 text-sm text-gray-900">{{ monProfil.nomDepartement || 'Non assigné' }}</p>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700">Rôle</label>
+                <p class="mt-1 text-sm text-gray-900">{{ monProfil.role }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mode édition -->
+          <div *ngIf="editingProfil">
+            <form class="space-y-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-700">Nom Complet</label>
+                <input
+                  [(ngModel)]="profilForm.nomComplet"
+                  name="nomComplet"
+                  type="text"
+                  class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700">Poste</label>
+                <input
+                  [(ngModel)]="profilForm.poste"
+                  name="poste"
+                  type="text"
+                  class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700">Date d'Embauche</label>
+                <input
+                  [(ngModel)]="profilForm.dateEmbauche"
+                  name="dateEmbauche"
+                  type="date"
+                  class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+              </div>
+            </form>
+
+            <div class="flex justify-end space-x-3 mt-6">
+              <button
+                (click)="cancelEditingProfil()"
+                class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300">
+                Annuler
+              </button>
+              <button
+                (click)="saveMonProfil()"
+                class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-md hover:bg-indigo-700">
+                Sauvegarder
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

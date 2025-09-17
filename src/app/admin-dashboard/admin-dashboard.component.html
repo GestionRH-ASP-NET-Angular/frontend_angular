@@ -1,0 +1,463 @@
+<div class="min-h-screen bg-gray-100">
+  <!-- En-tête -->
+  <nav class="bg-white shadow-sm border-b border-gray-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-16">
+        <div class="flex items-center">
+          <h1 class="text-xl font-semibold text-gray-900">
+            Tableau de bord Administrateur
+          </h1>
+        </div>
+        <div class="flex items-center space-x-4">
+          <span class="text-sm text-gray-500">
+            Bonjour, {{ currentUser?.nomComplet }}
+          </span>
+          <button
+            (click)="logout()"
+            class="bg-red-600 text-white px-3 py-1 rounded text-sm hover:bg-red-700">
+            Déconnexion
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+    <!-- Onglets -->
+    <div class="mb-6">
+      <nav class="flex space-x-8">
+        <button
+          (click)="setActiveTab('overview')"
+          [class]="activeTab === 'overview' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700'"
+          class="whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm">
+          Vue d'ensemble
+        </button>
+        <button
+          (click)="setActiveTab('users')"
+          [class]="activeTab === 'users' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700'"
+          class="whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm">
+          Utilisateurs
+        </button>
+        <button
+          (click)="setActiveTab('departements')"
+          [class]="activeTab === 'departements' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700'"
+          class="whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm">
+          Départements
+        </button>
+        <button
+          (click)="setActiveTab('taches')"
+          [class]="activeTab === 'taches' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700'"
+          class="whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm">
+          Tâches
+        </button>
+      </nav>
+    </div>
+
+    <!-- Vue d'ensemble -->
+    <div *ngIf="activeTab === 'overview'" class="space-y-6">
+      <!-- Statistiques -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div class="bg-white p-6 rounded-lg shadow">
+          <div class="flex items-center">
+            <div class="p-2 bg-blue-500 rounded-md">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-6.897a4 4 0 110 5.291"></path>
+              </svg>
+            </div>
+            <div class="ml-4">
+              <p class="text-sm font-medium text-gray-600">Utilisateurs</p>
+              <p class="text-2xl font-semibold text-gray-900">{{ stats.totalUsers }}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow">
+          <div class="flex items-center">
+            <div class="p-2 bg-green-500 rounded-md">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+              </svg>
+            </div>
+            <div class="ml-4">
+              <p class="text-sm font-medium text-gray-600">Départements</p>
+              <p class="text-2xl font-semibold text-gray-900">{{ stats.totalDepartements }}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow">
+          <div class="flex items-center">
+            <div class="p-2 bg-yellow-500 rounded-md">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v6a2 2 0 002 2h6a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+              </svg>
+            </div>
+            <div class="ml-4">
+              <p class="text-sm font-medium text-gray-600">Tâches</p>
+              <p class="text-2xl font-semibold text-gray-900">{{ stats.totalTaches }}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow">
+          <div class="flex items-center">
+            <div class="p-2 bg-purple-500 rounded-md">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </div>
+            <div class="ml-4">
+              <p class="text-sm font-medium text-gray-600">Tâches terminées</p>
+              <p class="text-2xl font-semibold text-gray-900">{{ stats.tachesTerminees }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gestion des utilisateurs -->
+    <div *ngIf="activeTab === 'users'" class="space-y-6">
+      <div class="flex justify-between items-center">
+        <h2 class="text-lg font-medium text-gray-900">Gestion des utilisateurs</h2>
+        <button
+          (click)="openUserModal()"
+          class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700">
+          Ajouter un utilisateur
+        </button>
+      </div>
+
+      <!-- Filtre -->
+      <div class="bg-white p-4 rounded-lg shadow">
+        <input
+          [(ngModel)]="userFilter"
+          type="text"
+          placeholder="Rechercher par nom, login ou rôle..."
+          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+      </div>
+
+      <!-- Table des utilisateurs -->
+      <div class="bg-white shadow overflow-hidden sm:rounded-md">
+        <ul class="divide-y divide-gray-200">
+          <li *ngFor="let user of filteredUsers" class="px-6 py-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center">
+                <div class="flex-shrink-0">
+                  <div class="h-10 w-10 bg-gray-300 rounded-full flex items-center justify-center">
+                    <span class="text-gray-700 font-medium">{{ user.nomComplet.charAt(0) }}</span>
+                  </div>
+                </div>
+                <div class="ml-4">
+                  <div class="text-sm font-medium text-gray-900">{{ user.nomComplet }}</div>
+                  <div class="text-sm text-gray-500">{{ user.login }} - {{ user.role }}</div>
+                  <div class="text-sm text-gray-500" *ngIf="user.poste">{{ user.poste }}</div>
+                  <div class="text-sm text-gray-500" *ngIf="user.nomDepartement">{{ user.nomDepartement }}</div>
+                </div>
+              </div>
+              <div class="flex items-center space-x-2">
+                <span *ngIf="user.salaire" class="text-sm text-green-600 font-medium">
+                  {{ user.salaire | currency:'EUR':'symbol':'1.0-0' }}
+                </span>
+                <button
+                  (click)="openUserModal(user)"
+                  class="text-indigo-600 hover:text-indigo-900 text-sm">
+                  Modifier
+                </button>
+                <button
+                  (click)="deleteUser(user)"
+                  class="text-red-600 hover:text-red-900 text-sm">
+                  Supprimer
+                </button>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Gestion des départements -->
+    <div *ngIf="activeTab === 'departements'" class="space-y-6">
+      <div class="flex justify-between items-center">
+        <h2 class="text-lg font-medium text-gray-900">Gestion des départements</h2>
+        <button
+          (click)="openDepartementModal()"
+          class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700">
+          Ajouter un département
+        </button>
+      </div>
+
+      <!-- Liste des départements -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div *ngFor="let dept of departements" class="bg-white p-6 rounded-lg shadow">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-medium text-gray-900">{{ dept.nom }}</h3>
+            <div class="flex space-x-2">
+              <button
+                (click)="openDepartementModal(dept)"
+                class="text-indigo-600 hover:text-indigo-900 text-sm">
+                Modifier
+              </button>
+              <button
+                (click)="deleteDepartement(dept)"
+                class="text-red-600 hover:text-red-900 text-sm">
+                Supprimer
+              </button>
+            </div>
+          </div>
+          <p class="text-sm text-gray-600 mb-2">
+            <strong>Responsable:</strong>
+            <span *ngIf="dept.nomResponsable; else noResponsable">{{ dept.nomResponsable }}</span>
+            <ng-template #noResponsable>
+              <span class="text-gray-400 italic">Aucun responsable</span>
+            </ng-template>
+          </p>
+          <p class="text-sm text-gray-600">
+            <strong>Employés:</strong> {{ dept.nombreEmployes }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vue des tâches -->
+    <div *ngIf="activeTab === 'taches'" class="space-y-6">
+      <div class="flex justify-between items-center">
+        <h2 class="text-lg font-medium text-gray-900">Vue d'ensemble des tâches</h2>
+        <select
+          [(ngModel)]="tacheFilter"
+          class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+          <option value="TOUS">Toutes les tâches</option>
+          <option value="EN_COURS">En cours</option>
+          <option value="TERMINE">Terminées</option>
+        </select>
+      </div>
+
+      <!-- Liste des tâches -->
+      <div class="bg-white shadow overflow-hidden sm:rounded-md">
+        <ul class="divide-y divide-gray-200">
+          <li *ngFor="let tache of filteredTaches" class="px-6 py-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-sm font-medium text-gray-900">{{ tache.titre }}</div>
+                <div class="text-sm text-gray-500">{{ tache.description }}</div>
+                <div class="text-sm text-gray-500">
+                  <strong>Assigné à:</strong> {{ tache.nomEmploye }} ({{ tache.nomDepartement }})
+                </div>
+                <div class="text-sm text-gray-500">
+                  <strong>Date limite:</strong> {{ tache.dateLimite | date:'dd/MM/yyyy' }}
+                </div>
+              </div>
+              <div>
+                <span
+                  [class]="tache.etat === 'TERMINE' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'"
+                  class="px-2 py-1 text-xs font-medium rounded-full">
+                  {{ tache.etat === 'TERMINE' ? 'Terminée' : 'En cours' }}
+                </span>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Utilisateur -->
+<div *ngIf="showUserModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+  <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+    <div class="mt-3">
+      <h3 class="text-lg font-medium text-gray-900 mb-4">
+        {{ editingUser ? 'Modifier l\'utilisateur' : 'Ajouter un utilisateur' }}
+      </h3>
+
+      <!-- Message d'erreur -->
+      <div *ngIf="userErrorMessage" class="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+        {{ userErrorMessage }}
+      </div>
+
+      <form class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700">
+            Login <span class="text-red-500">*</span>
+          </label>
+          <input
+            [(ngModel)]="userForm.login"
+            name="login"
+            [disabled]="!!editingUser"
+            type="text"
+            required
+            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+            [class.border-red-500]="userErrorMessage && !userForm.login.trim()">
+        </div>
+
+        <div *ngIf="!editingUser">
+          <label class="block text-sm font-medium text-gray-700">
+            Mot de passe <span class="text-red-500">*</span>
+          </label>
+          <input
+            [(ngModel)]="userForm.password"
+            name="password"
+            type="password"
+            required
+            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+            [class.border-red-500]="userErrorMessage && !userForm.password.trim()">
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700">
+            Nom complet <span class="text-red-500">*</span>
+          </label>
+          <input
+            [(ngModel)]="userForm.nomComplet"
+            name="nomComplet"
+            type="text"
+            required
+            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+            [class.border-red-500]="userErrorMessage && !userForm.nomComplet.trim()">
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Poste</label>
+          <input
+            [(ngModel)]="userForm.poste"
+            name="poste"
+            type="text"
+            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Salaire (€)</label>
+          <input
+            [(ngModel)]="userForm.salaire"
+            name="salaire"
+            type="number"
+            min="0"
+            step="100"
+            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Département</label>
+          <select
+            [(ngModel)]="userForm.departementId"
+            name="departementId"
+            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+            <option [ngValue]="undefined">Aucun département</option>
+            <!-- Si le rôle est MANAGER, afficher seulement les départements sans responsable -->
+            <ng-container *ngIf="isManagerRoleSelected && !editingUser">
+              <option *ngFor="let dept of departementsWithoutResponsible" [ngValue]="dept.id">
+                {{ dept.nom }}
+              </option>
+            </ng-container>
+            <!-- Pour les autres rôles ou en mode édition, afficher tous les départements -->
+            <ng-container *ngIf="!isManagerRoleSelected || editingUser">
+              <option *ngFor="let dept of departements" [ngValue]="dept.id">
+                {{ dept.nom }}
+              </option>
+            </ng-container>
+          </select>
+          <!-- Message informatif pour les managers -->
+          <div *ngIf="isManagerRoleSelected && !editingUser && departementsWithoutResponsible.length === 0"
+               class="mt-1 text-xs text-gray-500">
+            Tous les départements ont déjà un responsable. Vous pouvez créer ce manager sans département.
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Date d'embauche</label>
+          <input
+            [value]="dateEmbaucheString"
+            (input)="onDateChange($any($event.target).value)"
+            name="dateEmbauche"
+            type="date"
+            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+        </div>
+      </form>
+
+      <div class="flex justify-end space-x-3 mt-6">
+        <button
+          (click)="closeUserModal()"
+          class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300">
+          Annuler
+        </button>
+        <button
+          (click)="saveUser()"
+          class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-md hover:bg-indigo-700">
+          {{ editingUser ? 'Modifier' : 'Créer' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Département -->
+<div *ngIf="showDepartementModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+  <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+    <div class="mt-3">
+      <h3 class="text-lg font-medium text-gray-900 mb-4">
+        {{ editingDepartement ? 'Modifier le département' : 'Ajouter un département' }}
+      </h3>
+
+      <!-- Message d'erreur -->
+      <div *ngIf="departementErrorMessage" class="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+        {{ departementErrorMessage }}
+      </div>
+
+      <form class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700">
+            Nom <span class="text-red-500">*</span>
+          </label>
+          <input
+            [(ngModel)]="departementForm.nom"
+            name="nom"
+            type="text"
+            required
+            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+            [class.border-red-500]="departementErrorMessage && !departementForm.nom.trim()">
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Responsable</label>
+          <select
+            [(ngModel)]="departementForm.responsableId"
+            name="responsableId"
+            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+            [class.border-red-500]="departementErrorMessage && departementForm.responsableId && isManagerAlreadyResponsible(departementForm.responsableId)">
+            <option [ngValue]="null">Aucun responsable</option>
+            <option
+              *ngFor="let manager of managers"
+              [ngValue]="manager.id"
+              [disabled]="isManagerAlreadyResponsible(manager.id)"
+              [title]="isManagerAlreadyResponsible(manager.id) ? 'Ce manager est déjà responsable du département: ' + getManagerResponsibleDepartment(manager.id) : ''">
+              {{ manager.nomComplet }}
+              <span *ngIf="isManagerAlreadyResponsible(manager.id)" class="text-gray-500">
+                (Déjà responsable)
+              </span>
+            </option>
+          </select>
+
+          <!-- Indication visuelle pour les managers déjà responsables -->
+          <div *ngIf="departementForm.responsableId && isManagerAlreadyResponsible(departementForm.responsableId)"
+               class="mt-1 text-xs text-red-600">
+            Ce manager est déjà responsable du département "{{ getManagerResponsibleDepartment(departementForm.responsableId) }}"
+          </div>
+
+
+        </div>
+      </form>
+
+      <div class="flex justify-end space-x-3 mt-6">
+        <button
+          (click)="closeDepartementModal()"
+          class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300">
+          Annuler
+        </button>
+        <button
+          (click)="saveDepartement()"
+          [disabled]="!departementForm.nom.trim() || departementForm.responsableId==null ||(departementForm.responsableId && isManagerAlreadyResponsible(departementForm.responsableId))"
+          class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-md hover:bg-indigo-700 disabled:bg-gray-400 disabled:cursor-not-allowed">
+          {{ editingDepartement ? 'Modifier' : 'Créer' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
